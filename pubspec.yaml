@@ -1,0 +1,42 @@
+name: glowvax_partner
+description: "Glowvax Partner - Pro Partner App for Beauty & Wellness"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.2
+  google_fonts: ^6.2.1
+  intl: ^0.20.2
+  http: ^1.2.2
+  shared_preferences: ^2.3.3
+  geolocator: ^14.0.3
+  file_picker: ^12.1.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/images/app_icon.png
+  adaptive_icon_background: "#111111"
+  adaptive_icon_foreground: assets/images/app_icon_foreground.png
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/images/app_icon.png
+    background_color: "#111111"
+    theme_color: "#D6A23D"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
