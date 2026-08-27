@@ -369,10 +369,10 @@ class ApiAuthRepository implements AuthRepository {
         if (panNumber != null && panNumber.isNotEmpty) 'panNumber': panNumber,
         if (gstNumber != null && gstNumber.isNotEmpty) 'gstNumber': gstNumber,
       },
-      files: {
+      files: [
         for (final entry in (documentPaths ?? {}).entries)
-          entry.key.apiFieldName: entry.value,
-      },
+          MapEntry('documents', entry.value),
+      ],
       auth: true,
     );
 

@@ -90,7 +90,7 @@ class ApiClient {
   Future<Map<String, dynamic>> postMultipart(
     String path, {
     Map<String, String>? fields,
-    Map<String, String>? files,
+    List<MapEntry<String, String>>? files,
     bool auth = false,
   }) async {
     final result = await _multipartRequest(
@@ -169,7 +169,7 @@ class ApiClient {
     String method,
     String path, {
     Map<String, String>? fields,
-    Map<String, String>? files,
+    List<MapEntry<String, String>>? files,
     bool auth = false,
     bool retried = false,
   }) {
@@ -316,7 +316,7 @@ class ApiClient {
     String method,
     String path, {
     Map<String, String>? fields,
-    Map<String, String>? files,
+    List<MapEntry<String, String>>? files,
     bool auth = false,
     bool retried = false,
   }) async {
@@ -325,9 +325,13 @@ class ApiClient {
     final logBody = {
       if (fields != null && fields.isNotEmpty) 'fields': fields,
       if (files != null && files.isNotEmpty)
-        'files': files.map(
-          (key, value) => MapEntry(key, value.split(Platform.pathSeparator).last),
-        ),
+        'files': [
+          for (final entry in files)
+            {
+              'field': entry.key,
+              'name': entry.value.split(Platform.pathSeparator).last,
+            },
+        ],
     };
 
     scheduleMicrotask(
@@ -347,7 +351,7 @@ class ApiClient {
         request.fields.addAll(fields);
       }
       if (files != null) {
-        for (final entry in files.entries) {
+        for (final entry in files) {
           request.files.add(
             await http.MultipartFile.fromPath(entry.key, entry.value),
           );
