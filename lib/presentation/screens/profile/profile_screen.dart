@@ -40,9 +40,133 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
+  String _themeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.system:
+        return 'Device Default';
+      case ThemeMode.light:
+        return 'Light Mode';
+      case ThemeMode.dark:
+        return 'Dark Mode';
+    }
+  }
+
+  IconData _themeIcon(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.system:
+        return Icons.brightness_auto;
+      case ThemeMode.light:
+        return Icons.light_mode;
+      case ThemeMode.dark:
+        return Icons.dark_mode;
+    }
+  }
+
+  Future<void> _showThemeSheet(
+    BuildContext context,
+    ThemeProvider themeProvider,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Theme.of(context).bottomSheetTheme.backgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Appearance', style: AppTextStyles.headlineMedium),
+                const SizedBox(height: 6),
+                Text(
+                  'Choose how Glowvax Partner looks on this device.',
+                  style: AppTextStyles.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+                for (final mode in ThemeMode.values) ...[
+                  PremiumCard(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    onTap: () async {
+                      await themeProvider.setMode(mode);
+                      if (sheetContext.mounted) {
+                        Navigator.pop(sheetContext);
+                      }
+                    },
+                    color: themeProvider.mode == mode
+                        ? AppColors.primary.withValues(alpha: 0.10)
+                        : null,
+                    child: Row(
+                      children: [
+                        Icon(_themeIcon(mode), color: AppColors.primary),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _themeLabel(mode),
+                                style: AppTextStyles.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                mode == ThemeMode.system
+                                    ? 'Follow your phone settings'
+                                    : mode == ThemeMode.light
+                                    ? 'Always use light appearance'
+                                    : 'Always use dark appearance',
+                                style: AppTextStyles.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: themeProvider.mode == mode
+                                ? AppColors.primary
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: themeProvider.mode == mode
+                                  ? AppColors.primary
+                                  : AppColors.line,
+                              width: 1.6,
+                            ),
+                          ),
+                          child: themeProvider.mode == mode
+                              ? const Icon(
+                                  Icons.check,
+                                  size: 14,
+                                  color: AppColors.textOnGold,
+                                )
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final theme = context.watch<ThemeProvider>();
     final partner = auth.partner;
 
     return Scaffold(
@@ -60,7 +184,7 @@ class ProfileScreen extends StatelessWidget {
                   Image.asset(
                     AppAssets.partnerHero,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const ColoredBox(
+                    errorBuilder: (_, _, _) => const ColoredBox(
                       color: AppColors.ink,
                     ),
                   ),
@@ -168,6 +292,23 @@ class ProfileScreen extends StatelessWidget {
               ),
               trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
               onTap: () => Navigator.pushNamed(context, AppRoutes.kyc),
+            ),
+            ListTile(
+              leading: const Icon(Icons.palette_outlined, color: AppColors.primary),
+              title: Text(
+                'Appearance',
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              subtitle: Text(
+                _themeLabel(theme.mode),
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
+              onTap: () => _showThemeSheet(context, theme),
             ),
             ListTile(
               leading: const Icon(Icons.help_outline, color: AppColors.primary),

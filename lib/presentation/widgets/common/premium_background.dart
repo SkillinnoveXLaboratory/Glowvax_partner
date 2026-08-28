@@ -48,7 +48,7 @@ class _HeroPhotoBackdrop extends StatelessWidget {
           AppAssets.background,
           fit: BoxFit.cover,
           alignment: const Alignment(0.35, 0),
-          errorBuilder: (_, __, ___) =>
+          errorBuilder: (_, _, _) =>
               const ColoredBox(color: AppColors.ink),
         ),
         // Purple wash over photo so brand violet is always present
@@ -139,7 +139,7 @@ class _LightAtmosphere extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        const ColoredBox(color: AppColors.softCream),
+        const ColoredBox(color: AppColors.paper),
         Positioned(
           top: -40,
           right: -20,

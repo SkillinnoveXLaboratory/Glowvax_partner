@@ -32,14 +32,14 @@ class AppColors {
 
   // Adaptive surfaces — dark leans into purple features atmosphere
   static Color get background =>
-      isDark ? const Color(0xFF18091F) : softCream;
+      isDark ? const Color(0xFF18091F) : paper;
   static Color get backgroundTint =>
-      isDark ? const Color(0xFF080808) : const Color(0xFFECECE8);
+      isDark ? const Color(0xFF080808) : paper;
   static Color get charcoal => isDark ? charcoalFixed : const Color(0xFFE8E8E4);
   static Color get surface => isDark ? serviceSurface : paper;
   static Color get surfaceElevated =>
-      isDark ? const Color(0xFF0E0E0E) : const Color(0xFFF7F7F4);
-  static Color get soft => softCream;
+      isDark ? const Color(0xFF0E0E0E) : paper;
+  static Color get soft => paper;
   static Color get cardBorder =>
       isDark ? lineDarkFixed : const Color(0x1A000000);
   static Color get line => isDark ? lineDarkFixed : const Color(0x1A111111);
@@ -123,7 +123,7 @@ class AppColors {
   static LinearGradient get pageGradient => LinearGradient(
         colors: isDark
             ? const [ink, Color(0xFF0A0A0A), ink]
-            : const [softCream, Color(0xFFECECE8), softCream],
+            : const [paper, paper, paper],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       );
@@ -131,7 +131,7 @@ class AppColors {
   static LinearGradient get heroGradient => LinearGradient(
         colors: isDark
             ? const [serviceSurface, Color(0xFF0E0E0E)]
-            : const [paper, softCream],
+            : const [paper, paper],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       );
@@ -139,7 +139,7 @@ class AppColors {
   static LinearGradient get cardGradient => LinearGradient(
         colors: isDark
             ? const [Color(0xFF1A1A1A), serviceSurface]
-            : const [paper, Color(0xFFF7F7F4)],
+            : const [paper, paper],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       );

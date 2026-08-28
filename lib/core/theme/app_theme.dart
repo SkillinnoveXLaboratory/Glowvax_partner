@@ -20,7 +20,7 @@ class AppTheme {
     final surface = isDark ? const Color(0xFF171717) : const Color(0xFFFFFFFF);
     final surfaceElevated = isDark
         ? const Color(0xFF0E0E0E)
-        : const Color(0xFFF1ECE5);
+        : const Color(0xFFFFFFFF);
     final onSurface = isDark
         ? const Color(0xFFFFFFFF)
         : const Color(0xFF111111);
