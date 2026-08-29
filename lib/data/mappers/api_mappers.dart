@@ -6,6 +6,7 @@ import '../models/partner_model.dart';
 import '../models/partner_service_model.dart';
 import '../models/review_model.dart';
 import '../models/staff_model.dart';
+import '../models/tip_record_model.dart';
 
 class ApiMappers {
   ApiMappers._();
@@ -208,6 +209,26 @@ class ApiMappers {
     if (lower.contains('payout')) return EarningType.payout;
     if (lower.contains('bonus')) return EarningType.bonus;
     return EarningType.booking;
+  }
+
+  static TipRecordModel tipRecordFromJson(Map<String, dynamic> json) {
+    final amount =
+        (json['tipAmount'] as num?)?.toDouble() ??
+        (json['amount'] as num?)?.toDouble() ??
+        0;
+    return TipRecordModel(
+      id: json['_id']?.toString() ?? '',
+      transactionId:
+          json['transactionId']?.toString() ?? json['_id']?.toString() ?? '',
+      amount: amount,
+      createdAt:
+          DateTime.tryParse(
+            json['date']?.toString() ?? json['createdAt']?.toString() ?? '',
+          ) ??
+          DateTime.now(),
+      description: json['description']?.toString() ?? 'Customer tip received',
+      type: json['type']?.toString() ?? 'direct_tip',
+    );
   }
 
   static DashboardStatsModel dashboardFromAnalytics(

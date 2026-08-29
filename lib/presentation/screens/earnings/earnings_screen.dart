@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/earning_model.dart';
+import '../../../data/models/tip_record_model.dart';
 import '../../providers/earning_provider.dart';
 
 class EarningsScreen extends StatefulWidget {
@@ -40,6 +41,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<EarningProvider>();
+    final hasTips = provider.tips.isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
@@ -52,7 +54,9 @@ class _EarningsScreenState extends State<EarningsScreen> {
         ],
       ),
       body: provider.isLoading && !provider.hasLoaded
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            )
           : RefreshIndicator(
               color: AppColors.primary,
               onRefresh: () => provider.loadEarnings(force: true),
@@ -65,7 +69,9 @@ class _EarningsScreenState extends State<EarningsScreen> {
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
                         gradient: AppColors.primaryGradient,
-                        borderRadius: BorderRadius.circular(AppConstants.cardRadius),
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.cardRadius,
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: AppColors.primary.withValues(alpha: 0.2),
@@ -79,7 +85,9 @@ class _EarningsScreenState extends State<EarningsScreen> {
                         children: [
                           Text(
                             'Available Balance',
-                            style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70),
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: Colors.white70,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -108,7 +116,9 @@ class _EarningsScreenState extends State<EarningsScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          ok ? 'Payout request submitted' : 'Payout request failed',
+                                          ok
+                                              ? 'Payout request submitted'
+                                              : 'Payout request failed',
                                         ),
                                       ),
                                     );
@@ -144,13 +154,29 @@ class _EarningsScreenState extends State<EarningsScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Recent Transactions', style: AppTextStyles.headlineMedium),
+                          Text(
+                            'Recent Transactions',
+                            style: AppTextStyles.headlineMedium,
+                          ),
                           if (provider.earnings.isNotEmpty)
                             Text(
                               '${provider.earnings.length} items',
-                              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                         ],
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      child: _TipsPanel(
+                        tips: provider.tips,
+                        totalTips: provider.totalTips,
+                        isLoading: provider.isLoading && !provider.hasLoaded,
+                        onRefresh: () => provider.loadEarnings(force: true),
                       ),
                     ),
                   ),
@@ -182,7 +208,9 @@ class _EarningsScreenState extends State<EarningsScreen> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Your completed appointment earnings and customer tips will appear here in real time.',
+                              hasTips
+                                  ? 'Tip history is available above. Booking transactions will appear here once completed payouts and earnings sync in.'
+                                  : 'Your completed appointment earnings and customer tips will appear here in real time.',
                               style: AppTextStyles.bodySmall.copyWith(
                                 color: AppColors.textSecondary,
                               ),
@@ -190,7 +218,8 @@ class _EarningsScreenState extends State<EarningsScreen> {
                             ),
                             const SizedBox(height: 20),
                             OutlinedButton.icon(
-                              onPressed: () => provider.loadEarnings(force: true),
+                              onPressed: () =>
+                                  provider.loadEarnings(force: true),
                               icon: const Icon(Icons.refresh, size: 18),
                               label: const Text('Refresh'),
                             ),
@@ -200,34 +229,40 @@ class _EarningsScreenState extends State<EarningsScreen> {
                     )
                   else
                     SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, i) {
-                          final e = provider.earnings[i];
-                          final isCredit = e.amount > 0;
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: _typeColor(e.type).withValues(alpha: 0.15),
-                              child: Icon(
-                                isCredit ? Icons.arrow_downward : Icons.arrow_upward,
-                                color: _typeColor(e.type),
-                                size: 20,
-                              ),
+                      delegate: SliverChildBuilderDelegate((context, i) {
+                        final e = provider.earnings[i];
+                        final isCredit = e.amount > 0;
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: _typeColor(
+                              e.type,
+                            ).withValues(alpha: 0.15),
+                            child: Icon(
+                              isCredit
+                                  ? Icons.arrow_downward
+                                  : Icons.arrow_upward,
+                              color: _typeColor(e.type),
+                              size: 20,
                             ),
-                            title: Text(e.title, style: AppTextStyles.titleMedium),
-                            subtitle: Text(
-                              '${e.description} • ${Formatters.date(e.createdAt)}',
-                              style: AppTextStyles.bodySmall,
+                          ),
+                          title: Text(
+                            e.title,
+                            style: AppTextStyles.titleMedium,
+                          ),
+                          subtitle: Text(
+                            '${e.description} • ${Formatters.date(e.createdAt)}',
+                            style: AppTextStyles.bodySmall,
+                          ),
+                          trailing: Text(
+                            '${isCredit ? '+' : ''}${Formatters.currency(e.amount)}',
+                            style: AppTextStyles.titleLarge.copyWith(
+                              color: isCredit
+                                  ? AppColors.success
+                                  : AppColors.error,
                             ),
-                            trailing: Text(
-                              '${isCredit ? '+' : ''}${Formatters.currency(e.amount)}',
-                              style: AppTextStyles.titleLarge.copyWith(
-                                color: isCredit ? AppColors.success : AppColors.error,
-                              ),
-                            ),
-                          );
-                        },
-                        childCount: provider.earnings.length,
-                      ),
+                          ),
+                        );
+                      }, childCount: provider.earnings.length),
                     ),
                 ],
               ),
@@ -253,7 +288,10 @@ class _MiniStat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, color: Colors.white70),
+          ),
           const SizedBox(height: 2),
           Text(
             value,
@@ -262,6 +300,171 @@ class _MiniStat extends StatelessWidget {
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TipsPanel extends StatelessWidget {
+  const _TipsPanel({
+    required this.tips,
+    required this.totalTips,
+    required this.isLoading,
+    required this.onRefresh,
+  });
+
+  final List<TipRecordModel> tips;
+  final double totalTips;
+  final bool isLoading;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppConstants.cardRadius),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Customer Tips', style: AppTextStyles.headlineMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${tips.length} record${tips.length == 1 ? '' : 's'}',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  gradient: AppColors.buttonGradient,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  Formatters.currency(totalTips),
+                  style: AppTextStyles.titleMedium.copyWith(
+                    color: AppColors.textOnGold,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (isLoading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+            )
+          else if (tips.isEmpty)
+            Column(
+              children: [
+                Text('No tip records yet.', style: AppTextStyles.titleMedium),
+                const SizedBox(height: 6),
+                Text(
+                  'Customer tips will appear here after successful payments.',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: onRefresh,
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text('Refresh tips'),
+                ),
+              ],
+            )
+          else
+            Column(
+              children: tips
+                  .map((tip) => _TipTile(tip: tip))
+                  .toList(growable: false),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TipTile extends StatelessWidget {
+  const _TipTile({required this.tip});
+
+  final TipRecordModel tip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.volunteer_activism_rounded,
+              color: AppColors.primary,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tip.description, style: AppTextStyles.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Txn ID: ${tip.transactionId}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  Formatters.dateTime(tip.createdAt),
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            '+${Formatters.currency(tip.amount)}',
+            style: AppTextStyles.titleLarge.copyWith(color: AppColors.success),
           ),
         ],
       ),

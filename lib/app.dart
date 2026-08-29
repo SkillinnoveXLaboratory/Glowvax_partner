@@ -62,10 +62,8 @@ class GlowvaxPartnerApp extends StatelessWidget {
           ),
         ),
         Provider<StaffRepository>(
-          create: (_) => ApiStaffRepository(
-            client: apiClient,
-            tokenStorage: tokenStorage,
-          ),
+          create: (_) =>
+              ApiStaffRepository(client: apiClient, tokenStorage: tokenStorage),
         ),
         Provider<ServiceRepository>(
           create: (_) => ApiServiceRepository(
@@ -113,7 +111,10 @@ class GlowvaxPartnerApp extends StatelessWidget {
           create: (c) => ServiceProvider(c.read<ServiceRepository>()),
         ),
         ChangeNotifierProvider(
-          create: (c) => EarningProvider(c.read<EarningRepository>()),
+          create: (c) => EarningProvider(
+            c.read<EarningRepository>(),
+            c.read<PartnerRepository>(),
+          ),
         ),
         ChangeNotifierProvider(
           create: (c) => ReviewProvider(c.read<ReviewRepository>()),
@@ -122,32 +123,34 @@ class GlowvaxPartnerApp extends StatelessWidget {
           create: (c) => PartnerProvider(c.read<PartnerRepository>()),
         ),
       ],
-child: Consumer<ThemeProvider>(
-            builder: (context, theme, _) {
-              final isDark = theme.isDark;
-              SystemChrome.setSystemUIOverlayStyle(
-                SystemUiOverlayStyle(
-                  statusBarColor: Colors.transparent,
-                  statusBarIconBrightness:
-                      isDark ? Brightness.light : Brightness.dark,
-                  statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-                  systemNavigationBarColor: AppColors.background,
-                  systemNavigationBarIconBrightness:
-                      isDark ? Brightness.light : Brightness.dark,
-                ),
-              );
-              return MaterialApp(
-                key: ValueKey('app-theme-${theme.mode.name}'),
-                title: AppConstants.appName,
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: theme.mode,
-                initialRoute: AppRoutes.splash,
-                onGenerateRoute: RouteGenerator.generateRoute,
-              );
-            },
-          ),
+      child: Consumer<ThemeProvider>(
+        builder: (context, theme, _) {
+          final isDark = theme.isDark;
+          SystemChrome.setSystemUIOverlayStyle(
+            SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+              statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+              systemNavigationBarColor: AppColors.background,
+              systemNavigationBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+            ),
+          );
+          return MaterialApp(
+            key: ValueKey('app-theme-${theme.mode.name}'),
+            title: AppConstants.appName,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: theme.mode,
+            initialRoute: AppRoutes.splash,
+            onGenerateRoute: RouteGenerator.generateRoute,
+          );
+        },
+      ),
     );
   }
 }

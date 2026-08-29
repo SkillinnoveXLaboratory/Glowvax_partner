@@ -6,15 +6,18 @@ import '../../core/storage/token_storage.dart';
 import '../mappers/api_mappers.dart';
 import '../models/bookable_slot_model.dart';
 import '../models/partner_extras_model.dart';
+import '../models/tip_record_model.dart';
 import 'partner_repository.dart';
 
 class ApiPartnerRepository implements PartnerRepository {
   final ApiClient _client;
   final TokenStorage _tokenStorage;
 
-  ApiPartnerRepository({required ApiClient client, required TokenStorage tokenStorage})
-      : _client = client,
-        _tokenStorage = tokenStorage;
+  ApiPartnerRepository({
+    required ApiClient client,
+    required TokenStorage tokenStorage,
+  }) : _client = client,
+       _tokenStorage = tokenStorage;
 
   Future<String> _partnerId() async {
     final id = await _tokenStorage.getPartnerId();
@@ -26,17 +29,32 @@ class ApiPartnerRepository implements PartnerRepository {
   Future<List<AvailabilitySlotModel>> getAvailability() async {
     AppLogger.state('PartnerRepository', 'getAvailability');
     final partnerId = await _partnerId();
-    final response = await _client.get(ApiConstants.partnerAvailability(partnerId), auth: true);
-    return ApiMappers.parseList(response['data'], ApiMappers.availabilityFromJson);
+    final response = await _client.get(
+      ApiConstants.partnerAvailability(partnerId),
+      auth: true,
+    );
+    return ApiMappers.parseList(
+      response['data'],
+      ApiMappers.availabilityFromJson,
+    );
   }
 
   @override
-  Future<List<AvailabilitySlotModel>> updateAvailability(List<AvailabilitySlotModel> slots) async {
+  Future<List<AvailabilitySlotModel>> updateAvailability(
+    List<AvailabilitySlotModel> slots,
+  ) async {
     AppLogger.state('PartnerRepository', 'updateAvailability');
     final partnerId = await _partnerId();
     final body = slots.map((s) => s.toJson()).toList();
-    final response = await _client.put(ApiConstants.partnerAvailability(partnerId), body: body, auth: true);
-    return ApiMappers.parseList(response['data'], ApiMappers.availabilityFromJson);
+    final response = await _client.put(
+      ApiConstants.partnerAvailability(partnerId),
+      body: body,
+      auth: true,
+    );
+    return ApiMappers.parseList(
+      response['data'],
+      ApiMappers.availabilityFromJson,
+    );
   }
 
   @override
@@ -53,7 +71,11 @@ class ApiPartnerRepository implements PartnerRepository {
   }
 
   @override
-  Future<void> blockSlot({required String date, required String startTime, required String endTime}) async {
+  Future<void> blockSlot({
+    required String date,
+    required String startTime,
+    required String endTime,
+  }) async {
     AppLogger.state('PartnerRepository', 'blockSlot', data: {'date': date});
     final partnerId = await _partnerId();
     await _client.put(
@@ -66,7 +88,10 @@ class ApiPartnerRepository implements PartnerRepository {
   @override
   Future<List<String>> getGallery() async {
     final partnerId = await _partnerId();
-    final response = await _client.get(ApiConstants.partnerGallery(partnerId), auth: true);
+    final response = await _client.get(
+      ApiConstants.partnerGallery(partnerId),
+      auth: true,
+    );
     final data = response['data'];
     if (data is List) return data.map((e) => e.toString()).toList();
     return [];
@@ -75,7 +100,10 @@ class ApiPartnerRepository implements PartnerRepository {
   @override
   Future<PartnerStatsModel> getStats() async {
     final partnerId = await _partnerId();
-    final response = await _client.get(ApiConstants.partnerStats(partnerId), auth: true);
+    final response = await _client.get(
+      ApiConstants.partnerStats(partnerId),
+      auth: true,
+    );
     final data = response['data'] as Map<String, dynamic>? ?? {};
     return PartnerStatsModel(
       totalBookings: (data['totalBookings'] as num?)?.toInt() ?? 0,
@@ -86,11 +114,12 @@ class ApiPartnerRepository implements PartnerRepository {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getTips() async {
+  Future<List<TipRecordModel>> getTips() async {
     final partnerId = await _partnerId();
-    final response = await _client.get(ApiConstants.partnerTips(partnerId), auth: true);
-    final data = response['data'];
-    if (data is List) return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    return [];
+    final response = await _client.get(
+      ApiConstants.partnerTips(partnerId),
+      auth: true,
+    );
+    return ApiMappers.parseList(response['data'], ApiMappers.tipRecordFromJson);
   }
 }
